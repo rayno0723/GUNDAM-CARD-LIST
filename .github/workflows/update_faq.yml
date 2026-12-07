@@ -31,18 +31,23 @@ jobs:
       - name: Scrape FAQ
         run: node scripts/scrape_faq.mjs
 
-      - name: Generate version.json
-        run: node scripts/gen_version.mjs
-
       - name: Commit and push
+        # 先提交資料檔、拉最新版本後再產生 version.json，避免與另一個 workflow 的 version.json 衝突
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add qa.json version.json
-          if git diff --staged --quiet; then
-            echo "FAQ 無變更，跳過提交。"
-          else
+          git add qa.json
+          if ! git diff --staged --quiet; then
             git commit -m "chore: update qa.json"
-            git pull --rebase
+          fi
+          git pull --rebase
+          node scripts/gen_version.mjs
+          git add version.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update version.json"
+          fi
+          if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
+            echo "資料無變更，跳過提交。"
+          else
             git push
           fi
