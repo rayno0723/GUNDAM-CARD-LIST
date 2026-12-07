@@ -1321,7 +1321,6 @@
     <span id="loadStatus">正在同步最新版本卡表...</span>
     <button class="btn btn-secondary btn-sm" id="reloadLatestBtn" title="強制重新抓取最新卡表">同步卡表</button>
     <button class="btn btn-secondary btn-sm" id="reloadQaBtn" title="重新載入最新官方 FAQ 與禁限卡表">同步 FAQ</button>
-    <button class="btn btn-secondary btn-sm" id="forceRefreshBtn" title="清除快取並重新載入最新網頁程式">強制重整</button>
     <label class="btn btn-sm" for="jsonFileInput">載入 JSON</label>
     <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
   </div>
@@ -3501,7 +3500,7 @@
     reader.readAsText(file, 'utf-8');
   });
 
-  // 強制更新：版本號按鈕與「強制重整」共用
+  // 強制更新（點版本號）：清快取（保留卡圖）並重新載入最新網頁
   async function forceUpdateApp() {
     showToast('正在強制更新到最新版本...');
     try {
@@ -3521,7 +3520,6 @@
     url.searchParams.set('v', Date.now());
     window.location.replace(url.toString());
   }
-  document.getElementById('forceRefreshBtn').addEventListener('click', forceUpdateApp);
   document.getElementById('buildTag').addEventListener('click', forceUpdateApp);
 
   refreshRangeSelects([], true);
