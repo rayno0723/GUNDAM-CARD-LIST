@@ -1,0 +1,60 @@
+name: Update Gundam Card List
+
+on:
+  schedule:
+    # 每天台灣時間 06:00 (UTC 22:00) 自動執行一次；週一會完整重抓所有卡片詳細頁（同步勘誤）
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: '完整重抓所有卡片詳細頁'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  scrape-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Scrape cards
+        env:
+          FULL_REFRESH: ${{ inputs.full_refresh && '1' || '' }}
+        run: node scripts/scrape_cards.mjs
+
+      - name: Scrape banlist
+        # 禁限卡表失敗不影響卡表更新
+        continue-on-error: true
+        run: node scripts/scrape_banlist.mjs
+
+      - name: Generate version.json
+        run: node scripts/gen_version.mjs
+
+      - name: Commit and push
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add all_cards.json banlist.json version.json
+          if git diff --staged --quiet; then
+            echo "卡表與禁限卡表無變更，跳過提交。"
+          else
+            git commit -m "chore: update all_cards.json"
+            git pull --rebase
+            git push
+          fi

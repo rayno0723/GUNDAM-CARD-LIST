@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import { parsePackages, parseListUids, parseDetail } from '../scripts/scrape_cards.mjs';
+import { parseFaqList, parseFaqIndexLinks } from '../scripts/scrape_faq.mjs';
+import { parseBanlist, parseRulesLinks } from '../scripts/scrape_banlist.mjs';
+const r = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf-8');
+console.log(parsePackages(r('fx_list.html')));
+console.log(parseListUids(r('fx_list.html')));
+console.log(parseDetail(r('fx_detail.html'), 'GD01-001_p1'));
+console.log(JSON.stringify(parseFaqList(r('fx_faq.html')), null, 1));
+console.log(parseFaqIndexLinks(r('fx_faq.html')));
+console.log(JSON.stringify(parseBanlist(r('fx_ban.html')), null, 1));
+console.log(parseRulesLinks('<a href="../news/01_279.html">禁止・限制卡牌一覽</a><a href="../pdf/comprehensiverules_zh-tw.pdf?261016">下載</a>'));

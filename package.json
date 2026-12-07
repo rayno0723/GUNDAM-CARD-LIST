@@ -1,0 +1,16 @@
+{
+  "name": "gundam-gcg-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scrape:cards": "node scripts/scrape_cards.mjs",
+    "scrape:faq": "node scripts/scrape_faq.mjs",
+    "scrape:banlist": "node scripts/scrape_banlist.mjs",
+    "version": "node scripts/gen_version.mjs",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  }
+}

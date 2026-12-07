@@ -1,0 +1,55 @@
+name: 部署網頁並寫入最新版本時間
+
+on:
+  push:
+    branches:
+      - main
+  workflow_run:
+    workflows: ["Update Gundam Card List", "Update Gundam FAQ"] # 卡表或 FAQ 更新後都重新部署
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 檢出儲存庫檔案
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 自動寫入台灣部署時間與版本編號
+        run: |
+          BUILD_TIME=$(TZ='Asia/Taipei' date +'%Y-%m-%d %H:%M')
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          sed -i "s/{{BUILD_VERSION}}/${BUILD_TIME} (${SHORT_SHA})/g" index.html sw.js
+
+      - name: 移除不需公開的檔案
+        run: rm -rf node_modules test .github scripts package.json package-lock.json
+
+      - name: 設定 GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 上傳網頁部署產物
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+      - name: 正式發布至 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
