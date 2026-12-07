@@ -1344,7 +1344,7 @@
       </div>
 
       <div class="filter-group fg-color">
-        <label id="colorFilterLabel">顏色（可選多色）</label>
+        <label id="colorFilterLabel">顏色（可複選，符合任一色）</label>
         <div class="color-multi-wrap">
           <select id="colorPickerSelect"></select>
           <div class="selected-color-tags" id="selectedColorTags"></div>
@@ -2256,7 +2256,8 @@
       if (keyword && !c._keywords.includes(keyword)) return false;
       if (feature && !c._features.includes(feature)) return false;
       if (source && c.source_title !== source) return false;
-      if (selectedColors.length && !selectedColors.every((col) => c._colors.includes(col))) return false;
+      // 鋼彈沒有雙色卡：多選顏色時顯示「任一已選顏色」的卡（方便查雙色牌組）
+      if (selectedColors.length && !selectedColors.some((col) => c._colors.includes(col))) return false;
       for (const r of ranges) {
         if (r.min !== null && r.get(c) < r.min) return false;
         if (r.max !== null && r.get(c) > r.max) return false;
