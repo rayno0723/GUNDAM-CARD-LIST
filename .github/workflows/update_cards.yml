@@ -2,8 +2,9 @@ name: Update Gundam Card List
 
 on:
   schedule:
-    # 每天台灣時間 06:00 (UTC 22:00) 自動執行一次；週一會完整重抓所有卡片詳細頁（同步勘誤）
-    - cron: '0 22 * * *'
+    # 每三天台灣時間 06:00 (UTC 22:00) 抓一次新卡；沒有變更就不提交
+    # 完整重抓（同步勘誤）由 FAQ workflow 偵測到官方 FAQ 有新的更新日期時自動觸發
+    - cron: '0 22 */3 * *'
   workflow_dispatch:
     inputs:
       full_refresh:

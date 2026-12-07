@@ -8,12 +8,12 @@
 
 | 檔案 | 來源 | 腳本 | 排程（台灣時間） |
 | --- | --- | --- | --- |
-| `all_cards.json` | [官網卡表](https://www.gundam-gcg.com/zh-tw/cards/index.php) | `scripts/scrape_cards.mjs` | 每天 06:00（週一完整重抓） |
-| `banlist.json` | [禁用＆限制卡一覽](https://www.gundam-gcg.com/zh-tw/news/01_279.html)（從規則頁自動找最新網址） | `scripts/scrape_banlist.mjs` | 每天 06:00 |
-| `qa.json` | [官方 FAQ](https://www.gundam-gcg.com/zh-tw/rules/faqs/) | `scripts/scrape_faq.mjs` | 每天 04:30 |
+| `all_cards.json` | [官網卡表](https://www.gundam-gcg.com/zh-tw/cards/index.php) | `scripts/scrape_cards.mjs` | 每三天 06:00 抓新卡；官方 FAQ 有新更新日期時自動完整重抓（同步勘誤） |
+| `banlist.json` | [禁用＆限制卡一覽](https://www.gundam-gcg.com/zh-tw/news/01_279.html)（從規則頁自動找最新網址） | `scripts/scrape_banlist.mjs` | 跟卡表一起 |
+| `qa.json` | [官方 FAQ](https://www.gundam-gcg.com/zh-tw/rules/faqs/) | `scripts/scrape_faq.mjs` | 每天 04:30 檢查官方 FAQ 最新日期，有新日期或每週一才完整更新 |
 | `version.json` | 三個資料檔的內容雜湊 | `scripts/gen_version.mjs` | 隨資料更新 |
 
-手動更新：到 Actions 頁籤選 workflow 按 **Run workflow**（卡表可勾選「完整重抓」）。
+手動更新：到 Actions 頁籤選 workflow 按 **Run workflow**（卡表可勾選「完整重抓」，FAQ 可勾選「不論日期都完整更新」）。
 
 本機執行：
 
@@ -21,7 +21,7 @@
 npm install
 node scripts/scrape_cards.mjs     # FULL_REFRESH=1 可完整重抓
 node scripts/scrape_banlist.mjs
-node scripts/scrape_faq.mjs
+node scripts/scrape_faq.mjs       # FORCE=1 可不論日期完整更新
 node scripts/gen_version.mjs
 ```
 

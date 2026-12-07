@@ -10,3 +10,5 @@ console.log(JSON.stringify(parseFaqList(r('fx_faq.html')), null, 1));
 console.log(parseFaqIndexLinks(r('fx_faq.html')));
 console.log(JSON.stringify(parseBanlist(r('fx_ban.html')), null, 1));
 console.log(parseRulesLinks('<a href="../news/01_279.html">禁止・限制卡牌一覽</a><a href="../pdf/comprehensiverules_zh-tw.pdf?261016">下載</a>'));
+import { latestFaqDate } from '../scripts/scrape_faq.mjs';
+console.log(latestFaqDate(['https://x/list.php?date=2026%2F9%2F11', 'https://x/list.php?date=2026%2F10%2F16', 'https://x/list.php?series=GD01', 'https://x/list.php?date=2025%2F7%2F4']));

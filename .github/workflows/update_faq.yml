@@ -2,12 +2,18 @@ name: Update Gundam FAQ
 
 on:
   schedule:
-    # 每天台灣時間 04:30 (UTC 20:30)，與卡表錯開避免 git push 衝突
+    # 每天台灣時間 04:30 (UTC 20:30) 只檢查官方 FAQ 的最新更新日期（1 個請求），有新日期才完整更新
     - cron: '30 20 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: '不論日期都完整更新 FAQ'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: data-update
@@ -29,7 +35,13 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Scrape FAQ
-        run: node scripts/scrape_faq.mjs
+        id: faq
+        env:
+          # 每週一（台灣時間）或手動勾選時不論日期都完整更新
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: |
+          if [ "$(TZ=Asia/Taipei date +%u)" = "1" ]; then export FORCE=1; fi
+          node scripts/scrape_faq.mjs
 
       - name: Commit and push
         # 先提交資料檔、拉最新版本後再產生 version.json，避免與另一個 workflow 的 version.json 衝突
@@ -51,3 +63,9 @@ jobs:
           else
             git push
           fi
+
+      - name: 官方 FAQ 有新日期時完整重抓卡表（同步勘誤）
+        if: steps.faq.outputs.new_date == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update_cards.yml --ref main -f full_refresh=true

@@ -7,6 +7,9 @@
 //   每筆 li.faqResult_listItem：.faqResult_number（Q489）、.faqResult_title（卡號 卡名 或 分類名）、
 //   time[datetime]、.faqResult_question .faqResult_text（問題）、.faqResult_answer（回答）
 // 因此抓所有分類 / 系列 / 日期清單後依 Q 編號去重。
+//
+// 首頁的日期連結就是官方 FAQ 的更新日期：最新日期跟上次相同時直接跳過（只花 1 個請求），
+// 設定 FORCE=1 時不論日期都完整更新。GitHub Actions 中會輸出 new_date=true/false 給後續步驟。
 import fs from 'node:fs';
 import * as cheerio from 'cheerio';
 import { BASE, fetchText, mapLimit, cleanText, htmlToText } from './http.mjs';
@@ -52,12 +55,39 @@ function tagOf(url) {
   return { kind: 'date', value: u.searchParams.get('date') || '' };
 }
 
+// 從日期連結（list.php?date=2026/10/16）取出最新的更新日期，格式 2026-10-16
+export function latestFaqDate(links) {
+  const dates = links
+    .map((u) => new URL(u).searchParams.get('date'))
+    .filter(Boolean)
+    .map((d) => {
+      const [y, m, day] = d.split(/[\/\-.]/).map((x) => x.padStart(2, '0'));
+      return `${y}-${m}-${day}`;
+    })
+    .sort();
+  return dates.at(-1) || '';
+}
+
+function setOutput(key, value) {
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+}
+
 async function main() {
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(OUT, 'utf-8')); } catch {}
 
   const links = parseFaqIndexLinks(await fetchText(FAQ_URL));
   if (links.length === 0) throw new Error('找不到 FAQ 分類連結，官網結構可能已變更');
+  const latest = latestFaqDate(links);
+  const prevLatest = prev?.latest_faq_date || '';
+  const isNewDate = Boolean(latest && prevLatest && latest !== prevLatest);
+  setOutput('new_date', isNewDate ? 'true' : 'false');
+  console.log(`官方 FAQ 最新更新日期 ${latest || '未知'}（上次 ${prevLatest || '無'}）`);
+
+  if (process.env.FORCE !== '1' && prev && latest && latest === prevLatest) {
+    console.log('FAQ 沒有新的更新日期，跳過。');
+    return;
+  }
   console.log(`FAQ 清單頁 ${links.length} 個`);
 
   const byId = new Map();
@@ -98,6 +128,7 @@ async function main() {
   const sameContent = prev && JSON.stringify(prev.items) === JSON.stringify(items);
   const out = {
     updated_at: sameContent ? prev.updated_at : new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+    latest_faq_date: latest,
     source: FAQ_URL,
     total: items.length,
     items,

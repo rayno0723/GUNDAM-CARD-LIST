@@ -8,8 +8,8 @@
 // - 詳細頁 detail.php?detailSearch=<uid>：.cardNo / .rarity / .blockIcon / .cardName /
 //   .cardImage img / dl.dataBox(dt,dd) / .overview .dataTxt（效果文字）
 //
-// 預設只抓新出現的卡片詳細頁（沿用上次資料），每週一或設定 FULL_REFRESH=1 時全部重抓，
-// 以便同步官方勘誤。
+// 預設只抓新出現的卡片詳細頁（沿用上次資料）。設定 FULL_REFRESH=1 時全部重抓以同步官方勘誤：
+// FAQ workflow 偵測到官方 FAQ 有新的更新日期時會自動觸發，也可在 Actions 手動勾選。
 import fs from 'node:fs';
 import * as cheerio from 'cheerio';
 import { BASE, fetchText, mapLimit, cleanText, htmlToText } from './http.mjs';
@@ -17,7 +17,7 @@ import { BASE, fetchText, mapLimit, cleanText, htmlToText } from './http.mjs';
 const OUT = process.env.OUT || 'all_cards.json';
 const LIST_URL = `${BASE}/zh-tw/cards/index.php`;
 const DETAIL_URL = `${BASE}/zh-tw/cards/detail.php?detailSearch=`;
-const FULL = process.env.FULL_REFRESH === '1' || new Date().getUTCDay() === 1;
+const FULL = process.env.FULL_REFRESH === '1';
 
 const FIELD_MAP = {
   'Lv.': 'level',
