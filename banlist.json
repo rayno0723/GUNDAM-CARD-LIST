@@ -1,0 +1,139 @@
+{
+ "source": "https://www.gundam-gcg.com/zh-tw/news/01_279.html",
+ "rules_pdf": "https://www.gundam-gcg.com/zh-tw/pdf/comprehensiverules_zh-tw.pdf?261016",
+ "banned": [
+  {
+   "card_no": "GD01-020",
+   "name": "安克夏"
+  }
+ ],
+ "limited": [
+  {
+   "card_no": "ST02-016",
+   "name": "科西嘉基地",
+   "max": 2
+  }
+ ],
+ "pairs": [
+  {
+   "a": [
+    {
+     "card_no": "ST01-010",
+     "name": "阿姆羅・雷"
+    }
+   ],
+   "b": [
+    {
+     "card_no": "ST05-010",
+     "name": "三日月・奧古斯"
+    }
+   ]
+  },
+  {
+   "a": [
+    {
+     "card_no": "GD01-008",
+     "name": "鋼坦克"
+    }
+   ],
+   "b": [
+    {
+     "card_no": "GD05-015",
+     "name": "M1迷惘高達 (伯勞鳥裝備)"
+    }
+   ]
+  }
+ ],
+ "group": [
+  {
+   "card_no": "GD01-035",
+   "name": "薩克Ⅱ"
+  },
+  {
+   "card_no": "GD01-060",
+   "name": "薩克海中型"
+  },
+  {
+   "card_no": "GD01-085",
+   "name": "迪米警衛機"
+  },
+  {
+   "card_no": "GD02-013",
+   "name": "高性能薩克"
+  },
+  {
+   "card_no": "GD02-080",
+   "name": "尼摩"
+  },
+  {
+   "card_no": "GD03-032",
+   "name": "薩克 四蛇眼規格[雪怪]（GQ）"
+  },
+  {
+   "card_no": "GD03-063",
+   "name": "0高達"
+  },
+  {
+   "card_no": "GD04-078",
+   "name": "伯爾加納"
+  },
+  {
+   "card_no": "GD05-014",
+   "name": "賈貝理"
+  },
+  {
+   "card_no": "GD05-027",
+   "name": "傑鋼"
+  },
+  {
+   "card_no": "GD05-042",
+   "name": "閃光高達"
+  },
+  {
+   "card_no": "GD05-062",
+   "name": "收藏型・高性能薩克"
+  },
+  {
+   "card_no": "GD05-077",
+   "name": "里歐"
+  },
+  {
+   "card_no": "ST01-005",
+   "name": "吉姆"
+  },
+  {
+   "card_no": "ST04-008",
+   "name": "基恩"
+  },
+  {
+   "card_no": "ST05-004",
+   "name": "格雷茲改"
+  },
+  {
+   "card_no": "ST05-009",
+   "name": "格雷茲"
+  },
+  {
+   "card_no": "ST06-004",
+   "name": "傑爾古格（GQ）"
+  },
+  {
+   "card_no": "ST09-005",
+   "name": "薩克戰士"
+  },
+  {
+   "card_no": "ST10-005",
+   "name": "尼摩"
+  },
+  {
+   "card_no": "ST11-008",
+   "name": "托席特"
+  },
+  {
+   "card_no": "ST12-010",
+   "name": "斬擊型薩克幽靈"
+  }
+ ],
+ "group_rule": "上述「Lv.2、費用1、AP2、HP2且不具有效果文本的機體卡」，彼此之間的所有組合皆列為【禁用組合】，卡組中僅能加入「僅限1種，最多4張」。",
+ "published": "2026.09.25"
+}
