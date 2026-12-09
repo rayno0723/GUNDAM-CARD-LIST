@@ -19,8 +19,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GCG 卡表" />
   <!-- 輕量純前端 QR Code 生成與辨識函式庫 -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -1800,7 +1800,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   const typeLabel = (t) => (TYPE_LABELS[t] ? `${TYPE_LABELS[t]}` : t || '-');
@@ -1815,7 +1816,7 @@
   window.handleCardImgError = function handleCardImgError(imgEl, rawUrl) {
     if (!imgEl) return;
     const fallback = rawUrl || imgEl.dataset.fallbackUrl || '';
-    if (fallback && imgEl.dataset.fallbackApplied !== '1' && imgEl.src !== fallback) {
+    if (fallback && /^https?:\/\//i.test(fallback) && imgEl.dataset.fallbackApplied !== '1' && imgEl.src !== fallback) {
       imgEl.dataset.fallbackApplied = '1';
       imgEl.src = fallback;
     }
@@ -1825,7 +1826,8 @@
     const src = getCardImageSrc(card);
     const rawUrl = card && card.image_url ? escapeHtmlBasic(card.image_url) : '';
     const safeName = card && card.name ? escapeHtmlBasic(card.name) : '';
-    return `<img src="${src}" data-fallback-url="${rawUrl}" alt="${safeName}" referrerpolicy="no-referrer" onerror="handleCardImgError(this, '${rawUrl}')" ${attrs} />`;
+    // 卡圖網址只放在 data-fallback-url，不寫進 onerror 的 JS 字串，避免網址內的引號被當成程式碼
+    return `<img src="${escapeHtmlBasic(src)}" data-fallback-url="${rawUrl}" alt="${safeName}" referrerpolicy="no-referrer" onerror="handleCardImgError(this)" ${attrs} />`;
   }
 
   function showToast(msg, isWarn = false) {
